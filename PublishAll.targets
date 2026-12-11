@@ -1,0 +1,14 @@
+<Project>
+  <Target Name="Publish">
+    <Message Importance="high" Condition="'$(PublishProfile)' == ''" Text="Publicando todas as 3 versões (net9.0 framework-dependent, net9.0 self-contained otimizado e net48)..." />
+
+    <Exec Condition="'$(PublishProfile)' == '' or '$(PublishProfile)' == 'FrameworkDependent'"
+          Command="dotnet publish &quot;$(MSBuildProjectFile)&quot; -c $(Configuration) -f net9.0-windows -p:PublishProfile=FrameworkDependent" />
+
+    <Exec Condition="'$(PublishProfile)' == '' or '$(PublishProfile)' == 'SelfContained'"
+          Command="dotnet publish &quot;$(MSBuildProjectFile)&quot; -c $(Configuration) -f net9.0-windows -p:PublishProfile=SelfContained" />
+
+    <Exec Condition="'$(PublishProfile)' == '' or '$(PublishProfile)' == 'Net48'"
+          Command="dotnet publish &quot;$(MSBuildProjectFile)&quot; -c $(Configuration) -f net48 -p:PublishProfile=Net48" />
+  </Target>
+</Project>

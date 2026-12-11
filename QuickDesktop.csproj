@@ -1,0 +1,47 @@
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net9.0-windows;net48</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>QuickDesktop</AssemblyName>
+    <RootNamespace>QuickDesktop</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>QuickDesktop</Product>
+    <Description>Exibe uma cópia fiel do Desktop sobre as janelas sem minimizá-las, restaurando tudo ao abrir um aplicativo.</Description>
+    <ApplicationIcon>Assets\QuickDesktop.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- .NET 9 specific properties -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net9.0-windows'">
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ForceDesignerDpiUnaware>false</ForceDesignerDpiUnaware>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <!-- .NET Framework 4.8 specific properties (single native .exe, zero external DLLs) -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Prefer32Bit>false</Prefer32Bit>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
+  </PropertyGroup>
+
+  <Target Name="CleanNet48PublishExtras" AfterTargets="Publish" Condition="'$(TargetFramework)' == 'net48'">
+    <Delete Files="$(PublishDir)$(AssemblyName).exe.config;$(PublishDir)$(AssemblyName).pdb" />
+  </Target>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <!-- Override outer cross-targeting Publish target only in outer builds so plain 'dotnet publish -c Release' generates all 3 variants -->
+  <Import Project="PublishAll.targets" Condition="'$(IsCrossTargetingBuild)' == 'true'" />
+
+</Project>
